@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>365 Ngày Bên Nhau — Kỷ Niệm Tình Yêu</title>
+
+  <!-- Google Fonts: Cormorant Garamond (tiêu đề lãng mạn), Be Vietnam Pro (nội dung tiếng Việt sắc nét), Dancing Script (chữ viết tay) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              50: '#FFFDFB',
+              100: '#FDF8F3',
+              200: '#F7ECE1',
+              300: '#EEDBC8',
+            },
+            roseblush: {
+              100: '#FCECEF',
+              200: '#F6D5DC',
+              300: '#E8AEB9',
+              400: '#D47F91',
+            },
+            burgundy: {
+              600: '#8C2D41',
+              700: '#722132',
+              800: '#581725',
+              900: '#3E0F19',
+            },
+            champagne: {
+              400: '#D4AF37',
+              500: '#B8922E',
+              600: '#9A761F',
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Be Vietnam Pro"', 'sans-serif'],
+            script: ['"Dancing Script"', 'cursive'],
+          },
+          boxShadow: {
+            'soft': '0 10px 40px -10px rgba(114, 33, 50, 0.12)',
+            'polaroid': '0 12px 28px -6px rgba(62, 15, 25, 0.15), 0 4px 10px -2px rgba(62, 15, 25, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Tùy chỉnh thanh cuộn và nền giấy ấm */
+    body {
+      background-color: #FDF8F3;
+      color: #3E0F19;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(246, 213, 220, 0.45) 0px, transparent 50%),
+        radial-gradient(at 85% 30%, rgba(238, 219, 200, 0.5) 0px, transparent 50%),
+        radial-gradient(at 50% 85%, rgba(252, 236, 239, 0.6) 0px, transparent 55%);
+      overflow-x: hidden;
+    }
+
+    /* Canvas cánh hoa rơi */
+    #petals-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Hiệu ứng xuất hiện mượt mà khi cuộn (Scroll Reveal) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hiệu ứng nhịp đập trái tim */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.18); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.12); }
+    }
+    .animate-heartbeat {
+      animation: heartbeat 2.2s infinite ease-in-out;
+    }
+
+    /* Hiệu ứng sóng nhạc khi bật audio */
+    @keyframes soundbar {
+      0%, 100% { height: 6px; }
+      50% { height: 18px; }
+    }
+    .music-playing .bar-1 { animation: soundbar 0.8s infinite ease-in-out; }
+    .music-playing .bar-2 { animation: soundbar 0.6s infinite ease-in-out 0.2s; }
+    .music-playing .bar-3 { animation: soundbar 0.9s infinite ease-in-out 0.35s; }
+
+    /* ================= PHONG BÌ 3D BỨC THƯ TÌNH ================= */
+    .envelope-stage {
+      perspective: 1200px;
+    }
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 330px;
+      margin: 0 auto;
+      cursor: pointer;
+      transition: transform 0.5s ease;
+    }
+    .envelope-wrapper:hover {
+      transform: translateY(-4px);
+    }
+
+    /* Thân sau phong bì */
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #F3D5DC 0%, #E7B8C3 100%);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(88, 23, 37, 0.18);
+      z-index: 1;
+    }
+
+    /* Tờ giấy thư bên trong */
+    .letter-sheet {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 12px;
+      height: 88%;
+      background: #FFFDFB;
+      border-radius: 12px;
+      padding: 24px 22px;
+      box-shadow: 0 4px 20px rgba(62, 15, 25, 0.1);
+      border: 1px solid #F0DFD0;
+      z-index: 2;
+      transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Nắp tam giác hai bên và đáy trước của phong bì */
+    .envelope-front-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #F8E2E7 0%, #ECC3CD 100%);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+      border-radius: 16px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .envelope-front-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #F8E2E7 0%, #E6B7C2 100%);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+      border-radius: 16px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .envelope-front-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #E3AEBB 0%, #F4D3DB 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      border-radius: 16px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Nắp trên gập 3D */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56%;
+      background: linear-gradient(180deg, #DC9AA9 0%, #EBBCC7 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s linear 0.35s;
+      z-index: 5;
+      box-shadow: 0 8px 20px rgba(88, 23, 37, 0.15);
+    }
+
+    /* Con dấu sáp đỏ rượu vang */
+    .wax-seal {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #9E3349, #681B2B 70%, #4A101C 100%);
+      box-shadow: 0 6px 16px rgba(62, 15, 25, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+      border: 2px solid rgba(212, 175, 55, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      transition: transform 0.45s ease, opacity 0.4s ease;
+    }
+
+    /* Trạng thái phong bì ĐÃ MỞ */
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+    .envelope-wrapper.opened .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+      pointer-events: none;
+    }
+    .envelope-wrapper.opened .letter-sheet {
+      transform: translateY(-95px);
+      z-index: 6;
+      box-shadow: 0 22px 45px rgba(62, 15, 25, 0.2);
+    }
+
+    /* Thẻ Polaroid */
+    .polaroid-card {
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+    }
+    .polaroid-card:hover {
+      transform: translateY(-8px) rotate(0deg) !important;
+      box-shadow: 0 22px 40px -10px rgba(88, 23, 37, 0.22);
+      z-index: 10;
+    }
+
+    /* Con trỏ nhấp nháy hiệu ứng gõ chữ */
+    .typing-cursor::after {
+      content: '|';
+      color: #8C2D41;
+      animation: blink 0.9s infinite;
+      margin-left: 2px;
+    }
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-roseblush-200 selection:text-burgundy-900">
+
+  <!-- Canvas hiệu ứng cánh hoa rơi -->
+  <canvas id="petals-canvas"></canvas>
+
+  <!-- Thanh điều khiển nổi (Nhạc nền, Cánh hoa, Chỉnh sửa thông tin) -->
+  <header class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 px-4 py-3 sm:px-8">
+    <div class="max-w-6xl mx-auto flex items-center justify-between bg-cream-50/80 backdrop-blur-md border border-cream-300/70 rounded-full px-4 py-2 shadow-soft">
+      <!-- Logo / Tên viết tắt -->
+      <a href="#hero" class="flex items-center gap-2 text-burgundy-800 font-serif font-bold text-lg sm:text-xl tracking-wide">
+        <span class="w-8 h-8 rounded-full bg-roseblush-100 border border-roseblush-300 flex items-center justify-center text-burgundy-700 text-sm">♥</span>
+        <span id="nav-couple-initials">M &amp; A</span>
+      </a>
+
+      <!-- Liên kết nhanh trên Desktop -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-burgundy-800/80">
+        <a href="#hero" class="hover:text-burgundy-600 transition">Đếm ngày yêu</a>
+        <a href="#timeline" class="hover:text-burgundy-600 transition">Hành trình 1 năm</a>
+        <a href="#gallery" class="hover:text-burgundy-600 transition">Khoảnh khắc</a>
+        <a href="#love-letter" class="hover:text-burgundy-600 transition">Thư gửi người thương</a>
+      </nav>
+
+      <!-- Các nút chức năng -->
+      <div class="flex items-center gap-2">
+        <!-- Nút phát nhạc Piano Web Audio -->
+        <button id="toggle-music-btn" type="button" title="Bật/Tắt nhạc nền Piano"
+          class="flex items-center gap-2 px-3 py-2 rounded-full bg-roseblush-100 hover:bg-roseblush-200 text-burgundy-800 text-xs sm:text-sm font-medium border border-roseblush-300/60 transition">
+          <span id="music-bars" class="flex items-end gap-0.5 h-4 w-3.5 justify-center">
+            <span class="bar-1 w-0.5 h-1.5 bg-burgundy-700 rounded-full"></span>
+            <span class="bar-2 w-0.5 h-3 bg-burgundy-700 rounded-full"></span>
+            <span class="bar-3 w-0.5 h-2 bg-burgundy-700 rounded-full"></span>
+          </span>
+          <span id="music-label" class="hidden sm:inline">Nhạc nền</span>
+        </button>
+
+        <!-- Nút bật/tắt cánh hoa rơi -->
+        <button id="toggle-petals-btn" type="button" title="Bật/Tắt hiệu ứng cánh hoa"
+          class="p-2 sm:px-3 sm:py-2 rounded-full bg-cream-100 hover:bg-cream-200 text-burgundy-800 text-xs sm:text-sm font-medium border border-cream-300 transition flex items-center gap-1.5">
+          <span>🌸</span>
+          <span id="petals-label" class="hidden sm:inline">Hoa rơi: Bật</span>
+        </button>
+
+        <!-- Nút mở cài đặt tên & ngày kỷ niệm -->
+        <button id="open-settings-btn" type="button" title="Chỉnh sửa tên & ngày kỷ niệm"
+          class="px-3 py-2 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-cream-50 text-xs sm:text-sm font-medium shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+          <span>Tùy chỉnh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 1. HERO SECTION & REALTIME COUNTER ==================== -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center pt-24 pb-16 px-4 sm:px-8">
+      <!-- Vòng hào quang trang trí -->
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[540px] sm:h-[540px] rounded-full border border-champagne-400/25 pointer-events-none"></div>
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[260px] h-[260px] sm:w-[440px] sm:h-[440px] rounded-full border border-roseblush-300/35 pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-4xl mx-auto text-center">
+        <!-- Nhãn kỷ niệm -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cream-50/90 border border-champagne-400/40 text-champagne-600 text-xs sm:text-sm font-medium tracking-widest uppercase mb-6 shadow-sm">
+          <span>✦</span>
+          <span>Happy 1st Anniversary</span>
+          <span>✦</span>
+        </div>
+
+        <!-- Tên hai người -->
+        <div class="flex items-center justify-center gap-3 sm:gap-5 mb-3">
+          <span id="display-person1" class="font-script text-3xl sm:text-5xl text-burgundy-700">Minh Quân</span>
+          <span class="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-roseblush-100 border border-roseblush-300 text-burgundy-600 text-xl sm:text-2xl animate-heartbeat shadow-sm">♥</span>
+          <span id="display-person2" class="font-script text-3xl sm:text-5xl text-burgundy-700">Hà Anh</span>
+        </div>
+
+        <!-- Tiêu đề lớn -->
+        <h1 class="font-serif text-5xl sm:text-7xl md:text-8xl font-bold text-burgundy-900 tracking-tight leading-tight mb-4">
+          365 Ngày Bên Nhau
+        </h1>
+
+        <p class="max-w-xl mx-auto text-burgundy-800/80 text-sm sm:text-base leading-relaxed mb-3">
+          Một năm trọn vẹn với những nụ cười, những cái nắm tay thật chặt và vô vàn ký ức dịu dàng mà chúng ta đã cùng nhau viết nên.
+        </p>
+
+        <!-- Ngày bắt đầu yêu -->
+        <div class="inline-flex items-center gap-2 text-sm sm:text-base font-medium text-burgundy-700 bg-roseblush-100/80 px-4 py-1.5 rounded-full border border-roseblush-200 mb-10">
+          <span>Bắt đầu từ ngày:</span>
+          <strong id="display-start-date" class="font-serif text-lg text-burgundy-900">27/11/2025</strong>
+        </div>
+
+        <!-- Bộ đếm thời gian thực (Ngày, Giờ, Phút, Giây) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 max-w-2xl mx-auto mb-10">
+          <div class="bg-cream-50/90 backdrop-blur-sm border border-cream-300 rounded-2xl p-4 sm:p-6 shadow-soft">
+            <div id="count-days" class="font-serif text-4xl sm:text-5xl font-bold text-burgundy-800">365</div>
+            <div class="text-xs sm:text-sm uppercase tracking-wider text-champagne-600 font-medium mt-1">Ngày</div>
+          </div>
+          <div class="bg-cream-50/90 backdrop-blur-sm border border-cream-300 rounded-2xl p-4 sm:p-6 shadow-soft">
+            <div id="count-hours" class="font-serif text-4xl sm:text-5xl font-bold text-burgundy-800">00</div>
+            <div class="text-xs sm:text-sm uppercase tracking-wider text-champagne-600 font-medium mt-1">Giờ</div>
+          </div>
+          <div class="bg-cream-50/90 backdrop-blur-sm border border-cream-300 rounded-2xl p-4 sm:p-6 shadow-soft">
+            <div id="count-minutes" class="font-serif text-4xl sm:text-5xl font-bold text-burgundy-800">00</div>
+            <div class="text-xs sm:text-sm uppercase tracking-wider text-champagne-600 font-medium mt-1">Phút</div>
+          </div>
+          <div class="bg-cream-50/90 backdrop-blur-sm border border-cream-300 rounded-2xl p-4 sm:p-6 shadow-soft">
+            <div id="count-seconds" class="font-serif text-4xl sm:text-5xl font-bold text-burgundy-600">00</div>
+            <div class="text-xs sm:text-sm uppercase tracking-wider text-champagne-600 font-medium mt-1">Giây</div>
+          </div>
+        </div>
+
+        <!-- Nút điều hướng xuống dưới -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a href="#timeline" class="px-6 py-3 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-cream-50 font-medium text-sm sm:text-base shadow-soft transition">
+            Xem lại hành trình 1 năm ↓
+          </a>
+          <button type="button" id="hero-edit-btn" class="px-6 py-3 rounded-full bg-cream-50 hover:bg-cream-200 text-burgundy-800 font-medium text-sm sm:text-base border border-cream-300 transition">
+            Đổi tên &amp; ngày kỷ niệm
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. INTERACTIVE TIMELINE ==================== -->
+    <section id="timeline" class="py-20 px-4 sm:px-8 relative">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-16 reveal">
+          <span class="text-champagne-600 font-medium text-xs sm:text-sm uppercase tracking-widest">Những Dấu Ấn Không Quên</span>
+          <h2 class="font-serif text-4xl sm:text-5xl font-bold text-burgundy-900 mt-2">Dòng Thời Gian Của Chúng Ta</h2>
+          <div class="w-20 h-0.5 bg-gradient-to-r from-transparent via-champagne-400 to-transparent mx-auto mt-4"></div>
+        </div>
+
+        <!-- Đường trục dọc giữa -->
+        <div class="relative">
+          <div class="absolute left-5 md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-roseblush-300 via-champagne-400 to-burgundy-600 md:-translate-x-1/2"></div>
+
+          <div id="timeline-container" class="space-y-12">
+            <!-- Các cột mốc sẽ được render bằng JS để dễ đồng bộ & tương tác -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MEMORY GALLERY (POLAROID GRID + UPLOAD) ==================== -->
+    <section id="gallery" class="py-20 px-4 sm:px-8 bg-cream-100/70 border-y border-cream-300/60">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal">
+          <div>
+            <span class="text-champagne-600 font-medium text-xs sm:text-sm uppercase tracking-widest">Lưu Giữ Thanh Xuân</span>
+            <h2 class="font-serif text-4xl sm:text-5xl font-bold text-burgundy-900 mt-2">Thư Viện Khoảnh Khắc</h2>
+            <p class="text-burgundy-800/75 text-sm sm:text-base mt-2 max-w-xl">
+              Bấm vào từng tấm ảnh Polaroid để xem phóng to và đọc lời nhắn ẩn giấu phía sau, hoặc thêm ảnh kỷ niệm của riêng hai bạn.
+            </p>
+          </div>
+
+          <!-- Nút tải ảnh từ máy tính -->
+          <div class="flex items-center gap-3">
+            <label for="photo-upload-input" class="cursor-pointer inline-flex items-center gap-2 px-5 py-3 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-cream-50 text-sm font-medium shadow-soft transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>Thêm ảnh kỷ niệm</span>
+            </label>
+            <input id="photo-upload-input" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+        </div>
+
+        <!-- Lưới ảnh Polaroid -->
+        <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
+          <!-- Thẻ Polaroid render bằng JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SECRET LOVE LETTER (3D ENVELOPE) ==================== -->
+    <section id="love-letter" class="py-24 px-4 sm:px-8">
+      <div class="max-w-3xl mx-auto text-center reveal">
+        <span class="text-champagne-600 font-medium text-xs sm:text-sm uppercase tracking-widest">Điều Muốn Nói</span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-bold text-burgundy-900 mt-2 mb-3">Bức Thư Tình Bí Mật</h2>
+        <p class="text-burgundy-800/75 text-sm sm:text-base mb-16">
+          Chạm vào con dấu sáp để mở phong bì và đọc lời nhắn dành riêng cho dịp kỷ niệm 365 ngày.
+        </p>
+
+        <!-- Phong bì 3D -->
+        <div class="envelope-stage pt-16 pb-6">
+          <div id="envelope-box" class="envelope-wrapper" role="button" tabindex="0" aria-label="Mở bức thư tình">
+            <div class="envelope-back"></div>
+
+            <!-- Tờ thư bên trong -->
+            <div class="letter-sheet text-left">
+              <div>
+                <div class="flex items-center justify-between border-b border-cream-300 pb-2 mb-3">
+                  <span class="font-script text-2xl text-burgundy-700" id="letter-salutation">Gửi người thương,</span>
+                  <span class="text-xs text-champagne-600 font-medium">365 Days ♥</span>
+                </div>
+                <p id="letter-typed-text" class="text-burgundy-900/90 text-xs sm:text-sm leading-relaxed whitespace-pre-line font-sans min-h-[120px]"></p>
+              </div>
+              <div class="text-right pt-2">
+                <span class="font-script text-xl text-burgundy-700" id="letter-signature">Thương em rất nhiều ♥</span>
+              </div>
+            </div>
+
+            <div class="envelope-front-left"></div>
+            <div class="envelope-front-right"></div>
+            <div class="envelope-front-bottom"></div>
+            <div class="envelope-flap"></div>
+
+            <!-- Con dấu sáp -->
+            <div class="wax-seal" title="Chạm để mở thư">
+              <span class="text-cream-100 text-2xl">♥</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Các nút tương tác dưới phong bì -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+          <button id="toggle-envelope-btn" type="button" class="px-5 py-2.5 rounded-full bg-roseblush-100 hover:bg-roseblush-200 text-burgundy-800 text-sm font-medium border border-roseblush-300 transition">
+            Mở phong bì
+          </button>
+          <button id="read-full-letter-btn" type="button" class="px-5 py-2.5 rounded-full bg-cream-50 hover:bg-cream-200 text-burgundy-800 text-sm font-medium border border-cream-300 transition">
+            Đọc toàn trang
+          </button>
+          <button id="edit-letter-btn" type="button" class="px-5 py-2.5 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-cream-50 text-sm font-medium shadow-sm transition">
+            Viết / Sửa nội dung thư
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-10 px-4 text-center border-t border-cream-300/70 bg-cream-50/60">
+    <p class="font-serif italic text-xl text-burgundy-800">
+      “Và câu chuyện của chúng ta mới chỉ bắt đầu...”
+    </p>
+    <p class="text-xs text-burgundy-800/60 mt-2">
+      Kỷ niệm 1 năm yêu nhau • Được tạo nên với tất cả yêu thương ♥
+    </p>
+  </footer>
+
+  <!-- ==================== MODAL 1: CÀI ĐẶT TÊN & NGÀY BẮT ĐẦU ==================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-burgundy-900/50 backdrop-blur-sm p-4">
+    <div class="bg-cream-50 border border-cream-300 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+      <button type="button" data-close-modal="settings-modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-cream-200 hover:bg-roseblush-200 text-burgundy-800 flex items-center justify-center transition">✕</button>
+      <h3 class="font-serif text-3xl font-bold text-burgundy-900 mb-1">Tùy Chỉnh Kỷ Niệm</h3>
+      <p class="text-xs sm:text-sm text-burgundy-800/70 mb-6">Thông tin sẽ được tự động lưu trên trình duyệt của bạn.</p>
+
+      <form id="settings-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-burgundy-800 mb-1.5">Tên của bạn</label>
+          <input id="input-person1" type="text" required maxlength="25" placeholder="Ví dụ: Minh Quân"
+            class="w-full px-4 py-2.5 rounded-xl bg-white border border-cream-300 focus:outline-none focus:border-burgundy-600 text-burgundy-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-burgundy-800 mb-1.5">Tên người ấy</label>
+          <input id="input-person2" type="text" required maxlength="25" placeholder="Ví dụ: Hà Anh"
+            class="w-full px-4 py-2.5 rounded-xl bg-white border border-cream-300 focus:outline-none focus:border-burgundy-600 text-burgundy-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-burgundy-800 mb-1.5">Ngày bắt đầu yêu</label>
+          <input id="input-start-date" type="datetime-local" required
+            class="w-full px-4 py-2.5 rounded-xl bg-white border border-cream-300 focus:outline-none focus:border-burgundy-600 text-burgundy-900" />
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-3">
+          <button type="button" data-close-modal="settings-modal" class="px-4 py-2.5 rounded-full text-sm font-medium text-burgundy-800 hover:bg-cream-200 transition">Hủy</button>
+          <button type="submit" class="px-6 py-2.5 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-cream-50 text-sm font-medium shadow-sm transition">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: XEM PHÓNG TO ẢNH (LIGHTBOX) ==================== -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-burgundy-900/75 backdrop-blur-md p-4">
+    <div class="bg-cream-50 border border-cream-300 rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl relative">
+      <button type="button" data-close-modal="lightbox-modal" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-cream-100/90 hover:bg-roseblush-200 text-burgundy-900 flex items-center justify-center shadow transition">✕</button>
+      <div class="rounded-2xl overflow-hidden bg-cream-200 aspect-[4/3] mb-4">
+        <img id="lightbox-img" src="" alt="Kỷ niệm" class="w-full h-full object-cover" />
+      </div>
+      <div class="px-2">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <h4 id="lightbox-title" class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900"></h4>
+          <span id="lightbox-date" class="text-xs font-medium px-3 py-1 rounded-full bg-roseblush-100 text-burgundy-700"></span>
+        </div>
+        <p id="lightbox-caption" class="text-sm sm:text-base text-burgundy-800/85 leading-relaxed mt-2"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: ĐỌC TOÀN BỘ THƯ & CHỈNH SỬA THƯ ==================== -->
+  <div id="letter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-burgundy-900/60 backdrop-blur-sm p-4">
+    <div class="bg-cream-50 border border-cream-300 rounded-3xl max-w-xl w-full p-6 sm:p-9 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button type="button" data-close-modal="letter-modal" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-cream-200 hover:bg-roseblush-200 text-burgundy-800 flex items-center justify-center transition">✕</button>
+
+      <!-- Chế độ Đọc thư đầy đủ -->
+      <div id="letter-read-view">
+        <div class="text-center mb-6">
+          <span class="text-xs uppercase tracking-widest text-champagne-600 font-semibold">Kỷ Niệm 1 Năm</span>
+          <h3 id="modal-letter-salutation" class="font-script text-4xl text-burgundy-800 mt-1">Gửi người thương,</h3>
+        </div>
+        <div id="modal-letter-body" class="text-burgundy-900/90 text-base leading-relaxed whitespace-pre-line font-sans bg-white/70 p-6 rounded-2xl border border-cream-300/80"></div>
+        <div class="text-right mt-5">
+          <p id="modal-letter-signature" class="font-script text-3xl text-burgundy-700">Thương em rất nhiều ♥</p>
+        </div>
+        <div class="mt-6 flex justify-end">
+          <button type="button" id="switch-to-edit-letter" class="px-5 py-2.5 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-cream-50 text-sm font-medium transition">
+            Chỉnh sửa nội dung thư
+          </button>
+        </div>
+      </div>
+
+      <!-- Chế độ Chỉnh sửa thư -->
+      <form id="letter-edit-form" class="hidden space-y-4">
+        <h3 class="font-serif text-3xl font-bold text-burgundy-900">Viết Lời Nhắn Của Bạn</h3>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-burgundy-800 mb-1">Lời mở đầu</label>
+          <input id="input-letter-salutation" type="text" required
+            class="w-full px-4 py-2.5 rounded-xl bg-white border border-cream-300 focus:outline-none focus:border-burgundy-600 text-burgundy-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-burgundy-800 mb-1">Nội dung bức thư</label>
+          <textarea id="input-letter-body" rows="7" required
+            class="w-full px-4 py-3 rounded-xl bg-white border border-cream-300 focus:outline-none focus:border-burgundy-600 text-burgundy-900 leading-relaxed"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-burgundy-800 mb-1">Chữ ký cuối thư</label>
+          <input id="input-letter-signature" type="text" required
+            class="w-full px-4 py-2.5 rounded-xl bg-white border border-cream-300 focus:outline-none focus:border-burgundy-600 text-burgundy-900" />
+        </div>
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" data-close-modal="letter-modal" class="px-4 py-2.5 rounded-full text-sm font-medium text-burgundy-800 hover:bg-cream-200 transition">Hủy</button>
+          <button type="submit" class="px-6 py-2.5 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-cream-50 text-sm font-medium transition">Lưu bức thư</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast thông báo nhẹ nhàng thay cho alert() -->
+  <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div id="toast-message" class="px-5 py-3 rounded-full bg-burgundy-900 text-cream-50 text-sm font-medium shadow-xl border border-champagne-400/40"></div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. DỮ LIỆU MẶC ĐỊNH & QUẢN LÝ TRẠNG THÁI (LOCALSTORAGE)
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'anniversary_365_data_v1';
+
+    // Tính ngày mặc định đúng 365 ngày trước hôm nay để bộ đếm hiển thị đẹp ngay lần đầu mở
+    function getDefaultStartDateISO() {
+      const d = new Date();
+      d.setDate(d.getDate() - 365);
+      d.setHours(20, 0, 0, 0);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    const DEFAULT_STATE = {
+      person1: 'Minh Quân',
+      person2: 'Hà Anh',
+      startDate: getDefaultStartDateISO(),
+      letterSalutation: 'Gửi người thương của anh,',
+      letterBody: `Vậy là đã tròn 365 ngày kể từ khoảnh khắc chúng ta chính thức bước vào cuộc đời nhau.\n\nCảm ơn em vì đã luôn dịu dàng, kiên nhẫn và mang đến thật nhiều ánh nắng cho những ngày bình thường nhất của anh. Mỗi chuyến đi, mỗi lần cùng nhau ăn tối hay chỉ đơn giản là ngồi cạnh nhau nghe một bản nhạc đều trở thành ký ức vô giá.\n\nChúc mừng kỷ niệm 1 năm của chúng ta. Mong rằng 365 ngày tới và thật nhiều năm sau nữa, tay anh vẫn luôn nắm chặt tay em.`,
+      letterSignature: 'Mãi thương em ♥'
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('Không thể đọc localStorage:', e);
+      }
+      return { ...DEFAULT_STATE };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Không thể lưu localStorage:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-4');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    /**
+     * =========================================================================
+     * 2. BỘ ĐẾM THỜI GIAN THỰC & CẬP NHẬT GIAO DIỆN HERO
+     * =========================================================================
+     */
+    function formatVietnameseDate(isoStr) {
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '27/11/2025';
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      return `${day}/${month}/${year}`;
+    }
+
+    function renderCoupleInfo() {
+      document.getElementById('display-person1').textContent = appState.person1;
+      document.getElementById('display-person2').textContent = appState.person2;
+      document.getElementById('display-start-date').textContent = formatVietnameseDate(appState.startDate);
+
+      const i1 = appState.person1.trim().charAt(0).toUpperCase() || 'M';
+      const i2 = appState.person2.trim().charAt(0).toUpperCase() || 'A';
+      document.getElementById('nav-couple-initials').textContent = `${i1} & ${i2}`;
+
+      // Cập nhật nội dung thư
+      document.getElementById('letter-salutation').textContent = appState.letterSalutation;
+      document.getElementById('letter-signature').textContent = appState.letterSignature;
+      document.getElementById('modal-letter-salutation').textContent = appState.letterSalutation;
+      document.getElementById('modal-letter-body').textContent = appState.letterBody;
+      document.getElementById('modal-letter-signature').textContent = appState.letterSignature;
+    }
+
+    function updateCounter() {
+      const start = new Date(appState.startDate).getTime();
+      const now = Date.now();
+      const diff = Math.max(0, now - start);
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      document.getElementById('count-days').textContent = days;
+      document.getElementById('count-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('count-minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('count-seconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    /**
+     * =========================================================================
+     * 3. DÒNG THỜI GIAN KỶ NIỆM (INTERACTIVE TIMELINE)
+     * =========================================================================
+     */
+    const TIMELINE_MILESTONES = [
+      {
+        badge: 'Khởi đầu',
+        title: 'Ngày Đầu Gặp Gỡ',
+        date: 'Những ngày đầu thu',
+        icon: '✨',
+        desc: 'Một ánh nhìn tình cờ, vài câu chuyện ngượng ngùng ban đầu nhưng lại mở ra cả một hành trình dịu dàng phía sau.'
+      },
+      {
+        badge: 'Rung động',
+        title: 'Buổi Hẹn Hò Đầu Tiên',
+        date: 'Ánh đèn vàng & tách cà phê ấm',
+        icon: '☕',
+        desc: 'Hai đứa nói chuyện quên cả thời gian, nhận ra sao lại có nhiều điểm chung và sự đồng điệu đến thế.'
+      },
+      {
+        badge: 'Chính thức',
+        title: 'Lời Tỏ Tình Dưới Ánh Hoàng Hôn',
+        date: 'Ngày 01 / 365',
+        icon: '💌',
+        desc: 'Khoảnh khắc trái tim đập nhanh hơn một nhịp khi câu hỏi “Làm người yêu anh nhé?” nhận được cái gật đầu mỉm cười.'
+      },
+      {
+        badge: 'Khám phá',
+        title: 'Chuyến Đi Xa Đầu Tiên Cùng Nhau',
+        date: 'Nửa chặng đường yêu',
+        icon: '🌅',
+        desc: 'Cùng nhau đón bình minh, lạc đường rồi lại bật cười, lưu lại hàng trăm tấm ảnh chẳng cần tạo dáng cầu kỳ.'
+      },
+      {
+        badge: 'Cột mốc vàng',
+        title: 'Tròn 365 Ngày Bên Nhau',
+        date: 'Hôm nay & Mãi về sau',
+        icon: '🥂',
+        desc: 'Một năm nhìn lại để trân trọng từng khoảnh khắc đã qua và sẵn sàng cho những chương mới rực rỡ hơn phía trước.'
+      }
+    ];
+
+    function renderTimeline() {
+      const container = document.getElementById('timeline-container');
+      container.innerHTML = TIMELINE_MILESTONES.map((item, idx) => {
+        const isEven = idx % 2 === 0;
+        return `
+          <div class="reveal relative flex flex-col md:flex-row items-start md:items-center ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}">
+            <!-- Điểm nút tròn trên trục -->
+            <div class="absolute left-5 md:left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-cream-50 border-2 border-champagne-400 flex items-center justify-center text-base shadow-md z-10">
+              ${item.icon}
+            </div>
+
+            <!-- Nội dung thẻ -->
+            <div class="w-full md:w-1/2 pl-14 md:pl-0 ${isEven ? 'md:pr-12 md:text-right' : 'md:pl-12 md:text-left'}">
+              <div class="bg-cream-50/95 border border-cream-300 hover:border-roseblush-300 rounded-2xl p-6 shadow-soft transition duration-300">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-roseblush-100 text-burgundy-700 text-xs font-semibold mb-2">
+                  <span>${item.badge}</span>
+                  <span>•</span>
+                  <span>${item.date}</span>
+                </div>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900 mb-2">${item.title}</h3>
+                <p class="text-sm sm:text-base text-burgundy-800/80 leading-relaxed">${item.desc}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 4. THƯ VIỆN ẢNH KỶ NIỆM (POLAROID GALLERY & TẢI ẢNH TỪ MÁY TÍNH)
+     * =========================================================================
+     */
+    // Tạo ảnh minh họa nghệ thuật dạng SVG Data URI để trang luôn đẹp hoàn hảo không phụ thuộc link ảnh ngoài bị lỗi
+    function createRomanticArtSVG(bg1, bg2, accent, symbol, subtitle) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+          <defs>
+            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${bg1}"/>
+              <stop offset="100%" stop-color="${bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="450" fill="url(#g)"/>
+          <circle cx="480" cy="95" r="70" fill="${accent}" opacity="0.22"/>
+          <circle cx="120" cy="360" r="95" fill="${accent}" opacity="0.18"/>
+          <path d="M0 330 Q 180 270 340 330 T 600 310 L 600 450 L 0 450 Z" fill="${accent}" opacity="0.28"/>
+          <text x="300" y="210" font-size="68" text-anchor="middle" fill="#581725">${symbol}</text>
+          <text x="300" y="275" font-family="Georgia, serif" font-style="italic" font-size="24" text-anchor="middle" fill="#581725" opacity="0.85">${subtitle}</text>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    let galleryItems = [
+      {
+        title: 'Buổi chiều hoàng hôn đầu tiên',
+        date: 'Tháng 11',
+        rotate: '-rotate-2',
+        img: createRomanticArtSVG('#FCECEF', '#F3D0D8', '#D47F91', '🌇', 'Sunset & First Smile'),
+        caption: 'Ánh nắng cuối ngày nhuộm hồng cả góc phố, còn nụ cười của em hôm ấy làm anh nhớ mãi không quên.'
+      },
+      {
+        title: 'Tách cà phê ngày mưa',
+        date: 'Tháng 01',
+        rotate: 'rotate-1',
+        img: createRomanticArtSVG('#F7ECE1', '#EAD3BE', '#B8922E', '☕', 'Warm Coffee Together'),
+        caption: 'Ngoài trời mưa rả rích nhưng bên trong quán nhỏ lại ấm áp lạ thường vì có hai bàn tay đan vào nhau.'
+      },
+      {
+        title: 'Chuyến đi biển bình minh',
+        date: 'Tháng 04',
+        rotate: '-rotate-1',
+        img: createRomanticArtSVG('#FBE9EC', '#EEDBC8', '#C97B8B', '🌊', 'Sea Breeze & Memories'),
+        caption: 'Thức dậy từ 4 giờ sáng chỉ để ngắm mặt trời mọc trên biển cùng nhau — mệt một chút nhưng hạnh phúc vô cùng.'
+      },
+      {
+        title: 'Bữa tối dưới ánh nến',
+        date: 'Tháng 06',
+        rotate: 'rotate-2',
+        img: createRomanticArtSVG('#F6D5DC', '#E8AEB9', '#8C2D41', '🕯️', 'Candlelight Dinner'),
+        caption: 'Không cần dịp gì đặc biệt, chỉ cần ngồi đối diện nhau và kể cho nhau nghe chuyện một ngày dài.'
+      },
+      {
+        title: 'Dạo bước phố đêm',
+        date: 'Tháng 09',
+        rotate: '-rotate-2',
+        img: createRomanticArtSVG('#F7ECE1', '#F5D5DD', '#B8922E', '🌙', 'Midnight Walk'),
+        caption: 'Những con đường quen thuộc bỗng trở nên thơ mộng hơn hẳn mỗi khi có em bước đi bên cạnh.'
+      },
+      {
+        title: 'Kỷ niệm 365 ngày',
+        date: 'Tròn 1 Năm',
+        rotate: 'rotate-1',
+        img: createRomanticArtSVG('#FCECEF', '#EBD0C3', '#8C2D41', '💐', '365 Days of Love'),
+        caption: 'Cảm ơn vì 1 năm tuyệt vời đã qua. Đây là tấm ảnh đánh dấu cột mốc đầu tiên trong thật nhiều năm tới!'
+      }
+    ];
+
+    function renderGallery() {
+      const grid = document.getElementById('gallery-grid');
+      grid.innerHTML = galleryItems.map((item, idx) => `
+        <article class="polaroid-card reveal bg-white p-3.5 pb-6 rounded-2xl shadow-polaroid border border-cream-300/80 cursor-pointer ${item.rotate}"
+          data-gallery-index="${idx}">
+          <div class="aspect-[4/3] rounded-xl overflow-hidden bg-cream-200 mb-4 relative group">
+            <img src="${item.img}" alt="${item.title}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+            <div class="absolute inset-0 bg-burgundy-900/0 group-hover:bg-burgundy-900/20 transition flex items-center justify-center">
+              <span class="opacity-0 group-hover:opacity-100 transition px-3.5 py-1.5 rounded-full bg-cream-50/95 text-burgundy-900 text-xs font-medium shadow">
+                Xem lời nhắn ♥
+              </span>
+            </div>
+          </div>
+          <div class="px-1.5 flex items-baseline justify-between gap-2">
+            <h3 class="font-script text-2xl text-burgundy-900 truncate">${item.title}</h3>
+            <span class="text-xs font-medium text-champagne-600 shrink-0">${item.date}</span>
+          </div>
+        </article>
+      `).join('');
+
+      // Gắn sự kiện mở Lightbox
+      grid.querySelectorAll('[data-gallery-index]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const idx = Number(card.getAttribute('data-gallery-index'));
+          openLightbox(galleryItems[idx]);
+        });
+      });
+
+      observeReveals();
+    }
+
+    function openLightbox(item) {
+      document.getElementById('lightbox-img').src = item.img;
+      document.getElementById('lightbox-title').textContent = item.title;
+      document.getElementById('lightbox-date').textContent = item.date;
+      document.getElementById('lightbox-caption').textContent = item.caption;
+      openModal('lightbox-modal');
+    }
+
+    // Cho phép người dùng tải ảnh từ máy tính lên để xem ngay trên trình duyệt
+    document.getElementById('photo-upload-input').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+          galleryItems.unshift({
+            title: cleanName || 'Khoảnh khắc mới',
+            date: 'Mới thêm',
+            rotate: Math.random() > 0.5 ? 'rotate-1' : '-rotate-1',
+            img: ev.target.result,
+            caption: 'Một mảnh ghép kỷ niệm mới được lưu giữ trong album 365 ngày của hai đứa ♥'
+          });
+          renderGallery();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      showToast(`Đã thêm ${files.length} ảnh kỷ niệm vào thư viện!`);
+      e.target.value = '';
+    });
+
+    /**
+     * =========================================================================
+     * 5. BỨC THƯ TÌNH 3D & HIỆU ỨNG GÕ CHỮ (TYPEWRITER)
+     * =========================================================================
+     */
+    let isEnvelopeOpen = false;
+    let typingTimer = null;
+
+    function startTypewriter(fullText) {
+      const target = document.getElementById('letter-typed-text');
+      clearInterval(typingTimer);
+      target.textContent = '';
+      target.classList.add('typing-cursor');
+
+      let i = 0;
+      typingTimer = setInterval(() => {
+        if (i < fullText.length) {
+          target.textContent += fullText.charAt(i);
+          i++;
+        } else {
+          clearInterval(typingTimer);
+          target.classList.remove('typing-cursor');
+        }
+      }, 28);
+    }
+
+    function toggleEnvelope(forceState) {
+      const box = document.getElementById('envelope-box');
+      const btn = document.getElementById('toggle-envelope-btn');
+      isEnvelopeOpen = typeof forceState === 'boolean' ? forceState : !isEnvelopeOpen;
+
+      if (isEnvelopeOpen) {
+        box.classList.add('opened');
+        btn.textContent = 'Đóng phong bì';
+        startTypewriter(appState.letterBody);
+      } else {
+        box.classList.remove('opened');
+        btn.textContent = 'Mở phong bì';
+        clearInterval(typingTimer);
+      }
+    }
+
+    document.getElementById('envelope-box').addEventListener('click', () => toggleEnvelope());
+    document.getElementById('envelope-box').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleEnvelope();
+      }
+    });
+    document.getElementById('toggle-envelope-btn').addEventListener('click', () => toggleEnvelope());
+
+    // Mở modal đọc toàn trang hoặc chỉnh sửa thư
+    document.getElementById('read-full-letter-btn').addEventListener('click', () => {
+      document.getElementById('letter-read-view').classList.remove('hidden');
+      document.getElementById('letter-edit-form').classList.add('hidden');
+      openModal('letter-modal');
+    });
+
+    function openLetterEditor() {
+      document.getElementById('input-letter-salutation').value = appState.letterSalutation;
+      document.getElementById('input-letter-body').value = appState.letterBody;
+      document.getElementById('input-letter-signature').value = appState.letterSignature;
+      document.getElementById('letter-read-view').classList.add('hidden');
+      document.getElementById('letter-edit-form').classList.remove('hidden');
+      openModal('letter-modal');
+    }
+
+    document.getElementById('edit-letter-btn').addEventListener('click', openLetterEditor);
+    document.getElementById('switch-to-edit-letter').addEventListener('click', openLetterEditor);
+
+    document.getElementById('letter-edit-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      appState.letterSalutation = document.getElementById('input-letter-salutation').value.trim();
+      appState.letterBody = document.getElementById('input-letter-body').value.trim();
+      appState.letterSignature = document.getElementById('input-letter-signature').value.trim();
+      saveState();
+      renderCoupleInfo();
+      closeModal('letter-modal');
+      toggleEnvelope(true);
+      showToast('Đã cập nhật bức thư tình của bạn ♥');
+    });
+
+    /**
+     * =========================================================================
+     * 6. MODAL QUẢN LÝ & CÀI ĐẶT TÊN / NGÀY KỶ NIỆM
+     * =========================================================================
+     */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+    });
+
+    // Đóng modal khi bấm ra vùng nền mờ bên ngoài
+    ['settings-modal', 'lightbox-modal', 'letter-modal'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    function openSettings() {
+      document.getElementById('input-person1').value = appState.person1;
+      document.getElementById('input-person2').value = appState.person2;
+      document.getElementById('input-start-date').value = appState.startDate;
+      openModal('settings-modal');
+    }
+
+    document.getElementById('open-settings-btn').addEventListener('click', openSettings);
+    document.getElementById('hero-edit-btn').addEventListener('click', openSettings);
+
+    document.getElementById('settings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      appState.person1 = document.getElementById('input-person1').value.trim() || 'Minh Quân';
+      appState.person2 = document.getElementById('input-person2').value.trim() || 'Hà Anh';
+      appState.startDate = document.getElementById('input-start-date').value;
+      saveState();
+      renderCoupleInfo();
+      updateCounter();
+      closeModal('settings-modal');
+      showToast('Đã lưu thông tin kỷ niệm của hai bạn ♥');
+    });
+
+    /**
+     * =========================================================================
+     * 7. NHẠC NỀN PIANO DU DƯƠNG (WEB AUDIO API — KHÔNG CẦN FILE MP3 NGOÀI)
+     * =========================================================================
+     */
+    let audioCtx = null;
+    let isMusicPlaying = false;
+    let melodyInterval = null;
+    let noteIndex = 0;
+
+    // Giai điệu hợp âm rải phong cách hộp nhạc / piano lãng mạn (Fmaj7 - Em7 - Dm7 - Cmaj7)
+    const PIANO_SEQUENCE = [
+      // Fmaj7 (F4, A4, C5, E5)
+      349.23, 440.00, 523.25, 659.25, 523.25, 440.00,
+      // Em7 (E4, G4, B4, D5)
+      329.63, 392.00, 493.88, 587.33, 493.88, 392.00,
+      // Dm7 (D4, F4, A4, C5)
+      293.66, 349.23, 440.00, 523.25, 440.00, 349.23,
+      // Cmaj7 (C4, E4, G4, B4)
+      261.63, 329.63, 392.00, 493.88, 392.00, 329.63
+    ];
+
+    function playSoftPianoNote(freq) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      // Kết hợp sóng sine và triangle để tạo âm sắc ấm giống piano điện / hộp nhạc
+      osc1.type = 'sine';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 2, now); // Hài âm nhẹ
+
+      const subGain = audioCtx.createGain();
+      subGain.gain.setValueAtTime(0.08, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.09, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.8);
+
+      osc1.connect(gain);
+      osc2.connect(subGain);
+      subGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 1.85);
+      osc2.stop(now + 1.85);
+    }
+
+    function toggleMusic() {
+      const btn = document.getElementById('toggle-music-btn');
+      const label = document.getElementById('music-label');
+
+      if (!isMusicPlaying) {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        isMusicPlaying = true;
+        btn.classList.add('music-playing', 'bg-roseblush-200');
+        label.textContent = 'Đang phát';
+
+        playSoftPianoNote(PIANO_SEQUENCE[noteIndex % PIANO_SEQUENCE.length]);
+        noteIndex++;
+        melodyInterval = setInterval(() => {
+          playSoftPianoNote(PIANO_SEQUENCE[noteIndex % PIANO_SEQUENCE.length]);
+          noteIndex++;
+        }, 560);
+
+        showToast('Đang phát giai điệu Piano kỷ niệm ♪');
+      } else {
+        isMusicPlaying = false;
+        clearInterval(melodyInterval);
+        btn.classList.remove('music-playing', 'bg-roseblush-200');
+        label.textContent = 'Nhạc nền';
+      }
+    }
+
+    document.getElementById('toggle-music-btn').addEventListener('click', toggleMusic);
+
+    /**
+     * =========================================================================
+     * 8. HIỆU ỨNG CÁNH HOA RƠI LÃNG MẠN (CANVAS PARTICLE SYSTEM)
+     * =========================================================================
+     */
+    const canvas = document.getElementById('petals-canvas');
+    const ctx = canvas.getContext('2d');
+    let petalsEnabled = true;
+    let petals = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    class Petal {
+      constructor() {
+        this.reset(true);
+      }
+      reset(initial = false) {
+        this.x = Math.random() * canvas.width;
+        this.y = initial ? Math.random() * canvas.height : -20;
+        this.size = 6 + Math.random() * 8;
+        this.speedY = 0.6 + Math.random() * 1.1;
+        this.speedX = -0.5 + Math.random() * 1.0;
+        this.angle = Math.random() * Math.PI * 2;
+        this.spin = (Math.random() - 0.5) * 0.03;
+        this.swayPhase = Math.random() * Math.PI * 2;
+        const colors = [
+          'rgba(232, 174, 185, 0.55)',
+          'rgba(246, 213, 220, 0.65)',
+          'rgba(212, 127, 145, 0.42)',
+          'rgba(212, 175, 55, 0.32)'
+        ];
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+      }
+      update() {
+        this.swayPhase += 0.02;
+        this.x += this.speedX + Math.sin(this.swayPhase) * 0.45;
+        this.y += this.speedY;
+        this.angle += this.spin;
+        if (this.y > canvas.height + 20 || this.x < -30 || this.x > canvas.width + 30) {
+          this.reset(false);
+        }
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        // Hình cánh hoa mềm mại
+        ctx.moveTo(0, -this.size / 2);
+        ctx.bezierCurveTo(this.size / 2, -this.size / 2, this.size / 2, this.size / 2, 0, this.size);
+        ctx.bezierCurveTo(-this.size / 2, this.size / 2, -this.size / 2, -this.size / 2, 0, -this.size / 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function initPetals() {
+      resizeCanvas();
+      const count = window.innerWidth < 640 ? 22 : 38;
+      petals = Array.from({ length: count }, () => new Petal());
+    }
+
+    function animatePetals() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (petalsEnabled) {
+        for (const p of petals) {
+          p.update();
+          p.draw();
+        }
+      }
+      requestAnimationFrame(animatePetals);
+    }
+
+    document.getElementById('toggle-petals-btn').addEventListener('click', () => {
+      petalsEnabled = !petalsEnabled;
+      document.getElementById('petals-label').textContent = petalsEnabled ? 'Hoa rơi: Bật' : 'Hoa rơi: Tắt';
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    /**
+     * =========================================================================
+     * 9. HIỆU ỨNG XUẤT HIỆN KHI CUỘN TRANG (INTERSECTION OBSERVER)
+     * =========================================================================
+     */
+    function observeReveals() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal:not(.visible)').forEach((el) => observer.observe(el));
+    }
+
+    /**
+     * =========================================================================
+     * KHỞI CHẠY ỨNG DỤNG
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCoupleInfo();
+      updateCounter();
+      setInterval(updateCounter, 1000);
+
+      renderTimeline();
+      renderGallery();
+      observeReveals();
+
+      initPetals();
+      animatePetals();
+    });
+  </script>
+</body>
+</html>
